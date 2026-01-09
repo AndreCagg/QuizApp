@@ -3,7 +3,8 @@ import "package:quiz_app/assets/questions.dart";
 import "package:quiz_app/assets/question.dart";
 
 class QuizScreen extends StatefulWidget {
-  const QuizScreen({super.key});
+  const QuizScreen({super.key, required this.onSelectAnswer});
+  final void Function(String answer) onSelectAnswer;
 
   State<QuizScreen> createState() {
     return _QuizScreenState();
@@ -22,13 +23,13 @@ class _QuizScreenState extends State<QuizScreen> {
     super.initState();
   }
 
-  void nextQuestion() {
+  void nextQuestion(String answer) {
     setState(() {
+      widget.onSelectAnswer(answer);
+
       index += 1;
       if (index < questions.length) {
         submitedQuestion = questions[index];
-      } else {
-        //redirect ai risultati
       }
     });
   }
@@ -40,7 +41,12 @@ class _QuizScreenState extends State<QuizScreen> {
       children: [
         if (submitedQuestion != null) Text(submitedQuestion!.question),
         ...submitedQuestion!.answers.map((a) {
-          return FilledButton(onPressed: nextQuestion, child: Text(a));
+          return FilledButton(
+            onPressed: () {
+              nextQuestion(a.answer);
+            },
+            child: Text(a.answer),
+          );
         }),
       ],
     );
